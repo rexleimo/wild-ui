@@ -1,4 +1,5 @@
 'use client';
+import { useLocale } from './locale.js';
 import { useEffect, useId, useState, type MouseEvent, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { Drawer } from './dialog.js';
@@ -41,6 +42,7 @@ function SidebarLinks({label, groups, activeHref, onNavigate, onSelect}: Pick<Si
 }
 
 export function Sidebar({label, groups, activeHref, collapsed, defaultCollapsed = false, onCollapsedChange, onNavigate, labels, className}: SidebarProps) {
+  const en = useLocale() === 'en-US';
   const [localCollapsed, setLocalCollapsed] = useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const compact = collapsed ?? localCollapsed;
@@ -51,7 +53,7 @@ export function Sidebar({label, groups, activeHref, collapsed, defaultCollapsed 
     query.addEventListener('change', closeOnDesktop);
     return () => query.removeEventListener('change', closeOnDesktop);
   }, []);
-  const toggleLabel = compact ? labels?.expand ?? '展开侧栏' : labels?.collapse ?? '折叠侧栏';
+  const toggleLabel = compact ? labels?.expand ?? (en ? "Expand sidebar" : '展开侧栏') : labels?.collapse ?? (en ? "Collapse sidebar" : '折叠侧栏');
   const links = { label, groups, activeHref, onNavigate };
   return <div className={classes('rw-sidebar', className)}>
     <div className="rw-sidebar-desktop" data-collapsed={compact || undefined}>
@@ -66,11 +68,11 @@ export function Sidebar({label, groups, activeHref, collapsed, defaultCollapsed 
     </div>
     <div className="rw-sidebar-mobile">
       <Drawer.Root open={mobileOpen} onOpenChange={setMobileOpen}>
-        <Drawer.Trigger>{labels?.open ?? '打开导航'}</Drawer.Trigger>
+        <Drawer.Trigger>{labels?.open ?? (en ? "Open navigation" : '打开导航')}</Drawer.Trigger>
         <Drawer.Content className="rw-sidebar-drawer">
           <div className="rw-sidebar-header">
             <Drawer.Title>{label}</Drawer.Title>
-            <Drawer.Close aria-label={labels?.close ?? '关闭导航'}><span aria-hidden="true">×</span></Drawer.Close>
+            <Drawer.Close aria-label={labels?.close ?? (en ? "Close navigation" : '关闭导航')}><span aria-hidden="true">×</span></Drawer.Close>
           </div>
           <SidebarLinks {...links} onSelect={() => setMobileOpen(false)} />
         </Drawer.Content>

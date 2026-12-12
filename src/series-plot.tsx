@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from './locale.js';
 import { useId, useState, type PointerEvent, type ReactNode } from 'react';
 
 export interface ChartSeries { id: string; label: string }
@@ -39,7 +40,9 @@ function Swatch({ index, stacked }: { index: number; stacked: boolean }) {
 }
 
 export function SeriesPlot({ type, label, series, data, max, formatValue = String, formatTick = formatValue,
-  unit, empty = '暂无数据', actions }: SeriesPlotProps) {
+  unit, empty, actions }: SeriesPlotProps) {
+  const en = useLocale() === 'en-US';
+  if (empty === undefined) empty = en ? "No data" : '暂无数据';
   const id = useId();
   const [cursor, setCursor] = useState<number | null>(null);
   const stacked = type === 'stacked-bar';
@@ -69,7 +72,7 @@ export function SeriesPlot({ type, label, series, data, max, formatValue = Strin
   const at = x(index) / width * 100;
   const guide = stacked ? sums[index] : current.values[series[0].id];
   const stride = Math.ceil(count / 6);
-  const reading = series.map(s => s.label + ' ' + formatValue(current.values[s.id]) + (unit ?? '')).join('，');
+  const reading = series.map(s => s.label + ' ' + formatValue(current.values[s.id]) + (unit ?? '')).join(en ? ', ' : '，');
   return <figure className="rw-plot" data-type={type} aria-labelledby={id}>
     {caption}
     <div className="rw-plot-legend">
@@ -80,7 +83,7 @@ export function SeriesPlot({ type, label, series, data, max, formatValue = Strin
         {ticks.map(t => <span key={t}>{formatTick(Number((limit * t / 4).toPrecision(12)))}</span>)}
       </div>
       <div className="rw-plot-field" role="slider" tabIndex={0} aria-label={label}
-        aria-valuemin={0} aria-valuemax={last} aria-valuenow={index} aria-valuetext={current.label + '，' + reading}
+        aria-valuemin={0} aria-valuemax={last} aria-valuenow={index} aria-valuetext={current.label + (en ? ', ' : '，') + reading}
         onPointerMove={pointAt} onPointerDown={pointAt}
         onPointerLeave={e => { if (e.pointerType !== 'touch') setCursor(null); }}
         onPointerCancel={() => setCursor(null)}

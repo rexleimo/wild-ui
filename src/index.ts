@@ -112,3 +112,13 @@ export { Textarea, TextareaCount, type TextareaProps } from './textarea.js';
 export { SelectRoot, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectLabel, SelectItem, SelectItemText, SelectSeparator, type SelectContentProps } from './compound-select.js';
 
 export { NumberInput, type NumberInputProps } from './number-input.js';
+
+export * from './theme-config.js';
+export * from './schema-form.js';
+export * from './server-data-table.js';
+
+export * from './hierarchy.js';
+export * from './workflow.js';
+
+export * from './chat-provider.js';
+export * from './agent-panel.js';

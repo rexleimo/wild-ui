@@ -34,7 +34,7 @@ async function verifyTreeShaking(app) {
       .map(([id]) => id.replaceAll('\\', '/')));
   const includes = file => files.some(id => id.endsWith('/wild-ui/dist/' + file + '.js'));
   assert.ok(includes('button'), 'Check the installed button bundle');
-  for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar']) {
+  for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar', 'workflow', 'server-data-table', 'schema-form', 'chat-provider']) {
     assert.ok(!includes(name), 'Unexpected module in button-only build: ' + name);
   }
 }
@@ -55,10 +55,15 @@ try {
       ? ['add', '--ignore-scripts', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major]
       : ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major];
     run(pm, installArgs, app);
+    const cli = join(app, 'node_modules/wild-ui/cli/wild-ui.mjs');
+    run(cli, ['add', 'Button', 'Tree', 'ServerDataTable'], app);
+    run(cli, ['add', 'Button'], app);
+    writeFileSync(join(app, 'src/ui/Button.ts'), "export { Button } from 'wild-ui/dist/button.js';");
+    run(cli, ['migrate', 'Button'], app);
     writeFileSync(join(app, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
       strict: true, target: 'ES2022', lib: ['ES2022', 'DOM'], module: 'ESNext', moduleResolution: 'Bundler',
       jsx: 'react-jsx', noEmit: true, skipLibCheck: false,
-    }, include: ['main.tsx'] }));
+    }, include: ['main.tsx','src/ui/*.ts'] }));
     writeFileSync(join(app, 'index.html'), '<main id="root"></main><script type="module" src="/main.tsx"></script>');
     writeFileSync(join(app, 'main.tsx'), [
       "import { createRoot } from 'react-dom/client';",

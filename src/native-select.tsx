@@ -1,4 +1,5 @@
 'use client';
+import { useLocale } from './locale.js';
 import {useEffect,useRef,useState,type ComponentPropsWithoutRef} from 'react';
 import {ThemedSelect,type ThemedSelectProps} from './themed-select.js';
 
@@ -7,6 +8,7 @@ export interface NativeSelectProps extends Omit<ThemedSelectProps,'name'|'value'
   onNativeChange?:ComponentPropsWithoutRef<'select'>['onChange'];
 }
 export function NativeSelect({name,form,value,defaultValue='',onNativeChange,onValueChange,required,disabled,options,error,...props}:NativeSelectProps){
+  const en = useLocale() === 'en-US';
   const [internal,setInternal]=useState(defaultValue),[invalid,setInvalid]=useState(false);
   const field=useRef<HTMLSelectElement>(null), trigger=useRef<HTMLButtonElement>(null);
   const available=(candidate:string)=>options.some(option=>option.value===candidate&&!option.disabled)?candidate:'';
@@ -28,7 +30,7 @@ export function NativeSelect({name,form,value,defaultValue='',onNativeChange,onV
     return ()=>owner?.removeEventListener('reset',handle);
   },[form,value,defaultValue,resetValue,selected]);
   return <div className="rw-native-adapter">
-    <ThemedSelect {...props} ref={trigger} error={error??(invalid?'请选择一个有效选项。':undefined)}
+    <ThemedSelect {...props} ref={trigger} error={error??(invalid?(en ? "Choose a valid option." : '请选择一个有效选项。'):undefined)}
       disabled={disabled} options={options} value={selected||null}
       onValueChange={next=>{
         if(field.current){field.current.value=next??'';field.current.dispatchEvent(new Event('change',{bubbles:true}));}

@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { Badge, Button, Card, CodeBlock, DataTable, Input, LocaleProvider, Pagination, Segmented, Switch, Theme,
   type Density, type Locale } from '../src';
 import './system-demo.css';
+import { ThemeEditor } from './theme-editor';
+import { themeStyle, type ThemeConfig } from '../src';
 
 const models = ['Atlas Chat', 'Birch Embed', 'Cedar Vision', 'Delta Code', 'Ember Audio', 'Fern Chat',
   'Glide Embed', 'Harbor Code', 'Iris Chat', 'Juniper Audio', 'Kite Vision', 'Lumen Chat'].map((name, i) => ({
@@ -10,6 +12,8 @@ const models = ['Atlas Chat', 'Birch Embed', 'Cedar Vision', 'Delta Code', 'Embe
 const pageSize = 5;
 
 export default function SystemDemo() {
+  const [config, setConfig] = useState<ThemeConfig>();
+  const style = config && themeStyle(config);
   const [locale, setLocale] = useState<Locale>('zh-CN');
   const [density, setDensity] = useState<Density>('comfortable');
   const [dark, setDark] = useState(false);
@@ -25,7 +29,7 @@ export default function SystemDemo() {
     'import { LocaleProvider, Theme, Pagination } from "wild-ui";',
     'import "wild-ui/styles.css";', '',
     '<LocaleProvider locale="' + locale + '">',
-    '  <Theme density="' + density + '" scheme="' + scheme + '" wildness="wild">',
+    '  <Theme' + (style ? ' style={' + JSON.stringify(style, null, 2) + '}' : '') + ' density="' + density + '" scheme="' + scheme + '" wildness="wild">',
     '    <Pagination page={page} total={12} pageSize={5} onPageChange={setPage} />',
     '  </Theme>', '</LocaleProvider>',
   ].join('\n');
@@ -33,7 +37,7 @@ export default function SystemDemo() {
   function clear() { filter(''); input.current?.focus(); }
 
   return <LocaleProvider locale={locale}>
-    <Theme className="system-page" scheme={scheme} wildness="wild" density={density}>
+    <Theme style={style} className="system-page" scheme={scheme} wildness="wild" density={density}>
       <main>
         <nav>
           <a href="#/">{en ? '← Components' : '← 组件文档'}</a>
@@ -55,6 +59,7 @@ export default function SystemDemo() {
           ]} onValueChange={next => setDensity(next as Density)}/>
           <Switch label={en ? 'Dark mode' : '暗色模式'} checked={dark} onChange={e => setDark(e.target.checked)}/>
         </section>
+        <ThemeEditor en={en} config={config} change={setConfig}/>
         <Card className="system-example">
           <div className="system-search">
             <h2>{title}</h2>

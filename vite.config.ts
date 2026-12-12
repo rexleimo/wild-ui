@@ -1,3 +1,4 @@
+import { directoryPlugin } from './server/directory';
 import { defineConfig } from 'vitest/config';
 import { loadEnv } from 'vite';
 import { workbenchReviewPlugin } from './server/vite-workbench-review.mjs';
@@ -8,7 +9,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     esbuild: { jsx: 'automatic' },
-    plugins: [workbenchReviewPlugin({
+    plugins: [directoryPlugin(), workbenchReviewPlugin({
       provider: provider === 'qwen4' || provider === 'openai' ? provider : undefined,
       apiKey: env.OPENAI_API_KEY,
       model: env.OPENAI_REVIEW_MODEL,

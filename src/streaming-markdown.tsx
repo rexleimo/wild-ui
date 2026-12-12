@@ -1,3 +1,5 @@
+'use client';
+import { useLocale } from './locale.js';
 import { createElement, Fragment, memo, type ReactNode } from 'react';
 import { Lexer, type MarkedToken, type Token } from 'marked';
 import { CodeBlock } from './code-block.js';
@@ -65,37 +67,37 @@ function preview(source: string) {
 
 // Render lexer tokens through an explicit React allowlist. Raw HTML stays text,
 // and remote images never load as a side effect of reading a model response.
-function renderTokens(tokens: readonly Token[]): ReactNode {
-  return tokens.map((token, index) => <Fragment key={index}>{renderToken(token as MarkedToken)}</Fragment>);
+function renderTokens(en: boolean, tokens: readonly Token[]): ReactNode {
+  return tokens.map((token, index) => <Fragment key={index}>{renderToken(en, token as MarkedToken)}</Fragment>);
 }
-function renderToken(token: MarkedToken): ReactNode {
+function renderToken(en: boolean, token: MarkedToken): ReactNode {
   switch (token.type) {
     case 'space': case 'def': return null;
     case 'escape': case 'html': case 'image': return token.text;
-    case 'text': return token.tokens ? renderTokens(token.tokens) : token.text;
+    case 'text': return token.tokens ? renderTokens(en, token.tokens) : token.text;
     case 'br': return <br/>;
     case 'hr': return <hr/>;
-    case 'paragraph': return <p>{renderTokens(token.tokens)}</p>;
-    case 'heading': return createElement('h' + token.depth, null, renderTokens(token.tokens));
+    case 'paragraph': return <p>{renderTokens(en, token.tokens)}</p>;
+    case 'heading': return createElement('h' + token.depth, null, renderTokens(en, token.tokens));
     case 'strong': case 'em': case 'del': case 'blockquote':
-      return createElement(token.type, null, renderTokens(token.tokens));
+      return createElement(token.type, null, renderTokens(en, token.tokens));
     case 'codespan': return <code>{token.text}</code>;
-    case 'code': return <CodeBlock code={token.text} language={token.lang?.split(/\s/)[0]} label="代码"/>;
+    case 'code': return <CodeBlock code={token.text} language={token.lang?.split(/\s/)[0]} label={en ? "Code" : "代码"}/>;
     case 'link': {
-      const children = renderTokens(token.tokens);
+      const children = renderTokens(en, token.tokens);
       return /^https?:\/\//i.test(token.href)
         ? <a href={token.href} target="_blank" rel="noopener noreferrer">{children}</a> : children;
     }
     case 'list': {
       const items = token.items.map((item, i) => <li key={i}>
-        {item.task && (item.checked ? '☑ ' : '☐ ')}{renderTokens(item.tokens)}
+        {item.task && (item.checked ? '☑ ' : '☐ ')}{renderTokens(en, item.tokens)}
       </li>);
       return token.ordered ? <ol start={token.start || 1}>{items}</ol> : <ul>{items}</ul>;
     }
-    case 'table': return <Table label="回复表格">
-      <thead><tr>{token.header.map((cell, i) => <th scope="col" key={i}>{renderTokens(cell.tokens)}</th>)}</tr></thead>
+    case 'table': return <Table label={en ? "Response table" : "回复表格"}>
+      <thead><tr>{token.header.map((cell, i) => <th scope="col" key={i}>{renderTokens(en, cell.tokens)}</th>)}</tr></thead>
       <tbody>{token.rows.map((row, i) => <tr key={i}>
-        {row.map((cell, j) => <td key={j} style={{ textAlign: cell.align ?? undefined }}>{renderTokens(cell.tokens)}</td>)}
+        {row.map((cell, j) => <td key={j} style={{ textAlign: cell.align ?? undefined }}>{renderTokens(en, cell.tokens)}</td>)}
       </tr>)}</tbody>
     </Table>;
     default: return token.raw;
@@ -103,6 +105,7 @@ function renderToken(token: MarkedToken): ReactNode {
 }
 
 export const StreamingMarkdown = memo(function StreamingMarkdown({ markdown, streaming }: StreamingMarkdownProps) {
+  const en = useLocale() === 'en-US';
   const source = streaming ? preview(markdown) : markdown;
-  return <div className="rw-markdown">{renderTokens(Lexer.lex(source, { gfm: true, breaks: true }))}</div>;
+  return <div className="rw-markdown">{renderTokens(en, Lexer.lex(source, { gfm: true, breaks: true }))}</div>;
 });

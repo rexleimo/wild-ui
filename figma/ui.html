@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+body { background: #faf7f0; color: #191816; font: 14px/1.5 system-ui; margin: 16px }
+textarea, button { border: 1px solid; border-radius: 4px; padding: 8px; background: white }
+textarea { width: 100%; height: 250px; resize: none; box-sizing: border-box; margin: 8px 0 }
+button { cursor: pointer; box-shadow: 2px 2px #191816; margin-right: 8px }
+</style>
+<label>粘贴主题 JSON 或读取当前文件的变量。写入将更新 Wild UI 集合默认模式下的四个同名变量。
+<textarea spellcheck="false"></textarea></label>
+<button id="read">读取变量</button><button id="write">写入变量</button>
+<p role="status"></p>
+<script>
+  const text = document.querySelector('textarea');
+  const statusLine = document.querySelector('p');
+  const lock = value => document.querySelectorAll('button').forEach(b => b.disabled = value);
+  for (const button of document.querySelectorAll('button')) button.onclick = () => {
+    lock(true);
+    parent.postMessage({ pluginMessage: { write: button.id === 'write', json: text.value } }, '*');
+  };
+  onmessage = event => {
+    const result = event.data.pluginMessage;
+    if (!result) return;
+    lock(false);
+    if (result.json) text.value = result.json;
+    statusLine.textContent = result.error || '完成。可复制 JSON 并保存为主题文件。';
+  };
+</script>

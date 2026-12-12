@@ -9,7 +9,10 @@
     "type": "git",
     "url": "git+https://github.com/inkloom-im/wild-ui.git"
   },
+  "bin": { "wild-ui": "./cli/wild-ui.mjs" },
   "files": [
+    "cli",
+    "CHANGELOG.md",
     "dist",
     "README.md",
     "LICENSE",
@@ -33,9 +36,13 @@
     "deploy": "pnpm run build:demo && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "build:figma": "node scripts/build-figma.mjs",
     "build:demo": "vite build --outDir site-dist",
     "test": "vitest run",
     "check": "node scripts/check.mjs",
+    "release:prepare": "node scripts/prepare-candidate.mjs",
+    "size": "node scripts/check-size.mjs",
+    "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:browser": "playwright test",
     "test:pack": "node scripts/test-pack.mjs"
   },

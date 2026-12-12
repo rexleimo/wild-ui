@@ -1,4 +1,5 @@
 'use client';
+import { useLocale } from './locale.js';
 import { type ComponentPropsWithoutRef } from 'react';
 import { Toast as Base, type ToastManagerAddOptions, type ToastManagerUpdateOptions, type ToastManagerPromiseOptions } from '@base-ui/react/toast';
 import { useOverlayContainer } from './overlay-host.js';
@@ -11,7 +12,9 @@ export type ToastViewportProps = Omit<ComponentPropsWithoutRef<typeof Base.Viewp
   position?: 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
 };
 
-function Viewport({ className, container, closeLabel = 'Dismiss notification', position, ...props }: ToastViewportProps) {
+function Viewport({ className, container, closeLabel, position, ...props }: ToastViewportProps) {
+  const zh = useLocale() === 'zh-CN';
+  closeLabel ??= zh ? '关闭通知' : 'Dismiss notification';
   const host = useOverlayContainer(container);
   const { toasts } = Base.useToastManager();
   if (host === null) return null;

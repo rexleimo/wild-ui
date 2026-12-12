@@ -1,4 +1,5 @@
 'use client';
+import { useLocale } from './locale.js';
 import {useId,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {Button} from './button.js';
 
@@ -7,7 +8,11 @@ export interface CarouselProps {
   label:string; slides:readonly CarouselSlide[]; index?:number; defaultIndex?:number;
   onIndexChange?:(index:number)=>void; previousLabel?:string; nextLabel?:string; empty?:ReactNode;
 }
-export function Carousel({label,slides,index,defaultIndex=0,onIndexChange,previousLabel='上一张',nextLabel='下一张',empty='没有可预览内容'}:CarouselProps){
+export function Carousel({label,slides,index,defaultIndex=0,onIndexChange,previousLabel,nextLabel,empty}:CarouselProps){
+  const en = useLocale() === 'en-US';
+  if (previousLabel === undefined) previousLabel = en ? "Previous slide" : '上一张';
+  if (nextLabel === undefined) nextLabel = en ? "Next slide" : '下一张';
+  if (empty === undefined) empty = en ? "Nothing to preview" : '没有可预览内容';
   const [internal,setInternal]=useState(defaultIndex);
   const source=index??internal;
   const current=Math.max(0,Math.min(slides.length-1,Number.isFinite(source)?Math.trunc(source):0));

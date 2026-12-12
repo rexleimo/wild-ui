@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from './locale.js';
 import { useRef, useState, type ReactNode } from 'react';
 import { Badge } from './surfaces.js';
 import { Button } from './button.js';
@@ -38,9 +39,13 @@ const match = (option: ModelOption, query: string) => {
 };
 
 export function ModelSelector({
-  items, value, onValueChange, onQueryChange, loading, error, onRetry, footer, disabled, label = '选择模型',
-  searchLabel = '搜索模型', emptyMessage = '没有匹配的模型。',
+  items, value, onValueChange, onQueryChange, loading, error, onRetry, footer, disabled, label,
+  searchLabel, emptyMessage,
 }: ModelSelectorProps) {
+  const en = useLocale() === 'en-US';
+  if (label === undefined) label = en ? "Select model" : '选择模型';
+  if (searchLabel === undefined) searchLabel = en ? "Search models" : '搜索模型';
+  if (emptyMessage === undefined) emptyMessage = en ? "No matching models." : '没有匹配的模型。';
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -57,14 +62,14 @@ export function ModelSelector({
 
   return <Dialog.Root open={open} onOpenChange={changeOpen}>
     <Dialog.Trigger disabled={disabled} className="rw-model-trigger">
-      {value ? <><span>{label}：{value.label}</span>{value.unavailableReason && <Badge tone="warning">当前不可用</Badge>}</> : label}
+      {value ? <><span>{label}{en ? ': ' : '：'}{value.label}</span>{value.unavailableReason && <Badge tone="warning">{en ? "Unavailable" : "当前不可用"}</Badge>}</> : label}
     </Dialog.Trigger>
     <Dialog.Content initialFocus={input} className="rw-model-selector">
       <div className="rw-model-header">
         <Dialog.Title>{label}</Dialog.Title>
-        <Dialog.Close render={<Button size="sm" variant="quiet" />} aria-label="关闭模型选择">×</Dialog.Close>
+        <Dialog.Close render={<Button size="sm" variant="quiet" />} aria-label={en ? "Close model selector" : "关闭模型选择"}>×</Dialog.Close>
       </div>
-      <Dialog.Description>{value ? (value.unavailableReason ?? '当前模型：' + value.label + '。') : '按模型、供应方或能力搜索。'}</Dialog.Description>
+      <Dialog.Description>{value ? (value.unavailableReason ?? (en ? "Current model: " : '当前模型：') + value.label + (en ? '.' : '。')) : (en ? "Search by model, provider or capability." : '按模型、供应方或能力搜索。')}</Dialog.Description>
       <Combobox.Root<ModelOption> inline open={open} autoHighlight filter={onQueryChange ? null : match}
         items={loading || error ? [] : items} value={value} inputValue={query} itemToStringLabel={item => item.label}
         isItemEqualToValue={(a,b) => a.id === b.id}
@@ -77,7 +82,7 @@ export function ModelSelector({
           }
         }}>
         <Combobox.Input ref={input} aria-label={searchLabel} placeholder={searchLabel} />
-        {loading ? <p role="status">正在加载模型…</p> : error ? <p role="alert">{error}</p>
+        {loading ? <p role="status">{en ? "Loading models…" : "正在加载模型…"}</p> : error ? <p role="alert">{error}</p>
           : <Combobox.Empty>{emptyMessage}</Combobox.Empty>}
         <Combobox.List className="rw-model-options">
           {(item: ModelOption) => <Combobox.Item key={item.id} value={item} disabled={Boolean(item.unavailableReason)} className="rw-model-option">
@@ -87,7 +92,7 @@ export function ModelSelector({
           </Combobox.Item>}
         </Combobox.List>
       </Combobox.Root>
-      {error && onRetry && <Button variant="secondary" onClick={onRetry}>重新加载</Button>}
+      {error && onRetry && <Button variant="secondary" onClick={onRetry}>{en ? "Reload" : "重新加载"}</Button>}
       {!error && footer}
     </Dialog.Content>
   </Dialog.Root>;

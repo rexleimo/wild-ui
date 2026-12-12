@@ -6,7 +6,7 @@ if (!pnpm || !process.env.npm_config_user_agent?.startsWith('pnpm/')) {
 }
 
 // Reuse the selected pnpm even if a different global version is on PATH.
-for (const task of ['typecheck', 'test', 'build', 'build:demo']) {
+for (const task of ['typecheck', 'test', 'build', 'size', 'build:figma', 'build:demo']) {
   const result = spawnSync(process.execPath, [pnpm, 'run', task], { stdio: 'inherit' });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);

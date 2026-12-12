@@ -1,4 +1,5 @@
 'use client';
+import { useLocale } from './locale.js';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Badge } from './surfaces.js';
 import { Button } from './button.js';
@@ -6,6 +7,9 @@ import { classes } from './theme.js';
 
 const labels = {
   passed: '通过', failed: '失败', skipped: '跳过', running: '进行中', pending: '待运行',
+} as const;
+const labelsEn = {
+  passed: "Passed", failed: "Failed", skipped: "Skipped", running: "Running", pending: "Pending",
 } as const;
 const tones = {
   passed: 'success', failed: 'danger', skipped: 'neutral', running: 'info', pending: 'neutral',
@@ -31,13 +35,14 @@ export interface TestResultsProps {
 }
 
 function ResultRow({result, compact, onFix}: {result: TestResult} & Pick<TestResultsProps, 'compact' | 'onFix'>) {
+  const en = useLocale() === 'en-US';
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const failed = result.state === 'failed';
   const expandable = (failed && !!onFix) || (result.details != null && (!compact || failed));
   const toggle = {
     'aria-expanded': open, 'aria-controls': panelId,
-    'aria-label': (open ? '收起' : '查看') + result.title + '详情',
+    'aria-label': (open ? (en ? "Hide " : '收起') : (en ? "Show " : '查看')) + result.title + (en ? " details" : '详情'),
     onClick: () => setOpen(value => !value),
   };
   const statusId = panelId + '-state';
@@ -49,23 +54,25 @@ function ResultRow({result, compact, onFix}: {result: TestResult} & Pick<TestRes
           {result.title}
         </button>
         : <strong>{result.title}</strong>}
-      <Badge id={statusId} tone={tones[result.state]}>{labels[result.state]}</Badge>
+      <Badge id={statusId} tone={tones[result.state]}>{(en ? labelsEn : labels)[result.state]}</Badge>
       {result.durationMs !== undefined && <span id={timeId} className="rw-test-results-duration">{result.durationMs} ms</span>}
       {compact && expandable && <span aria-hidden="true">{open ? '−' : '+'}</span>}
     </div>
     {!compact && expandable && <Button size="sm" variant="secondary" className="rw-test-results-toggle"
-      {...toggle}>{open ? '− 收起详情' : '+ 查看详情'}</Button>}
+      {...toggle}>{open ? (en ? "− Hide details" : '− 收起详情') : (en ? "+ Show details" : '+ 查看详情')}</Button>}
     {expandable && <div id={panelId} className="rw-test-results-detail" hidden={!open}>
       {open && <>
         {result.details}
-        {failed && onFix && <Button size="sm" variant="secondary" onClick={() => onFix(result)}>让 AI 修复</Button>}
+        {failed && onFix && <Button size="sm" variant="secondary" onClick={() => onFix(result)}>{en ? "Ask AI to fix" : "让 AI 修复"}</Button>}
       </>}
     </div>}
   </li>;
 }
 
 /** Renders results supplied by an application; never runs tests itself. */
-export function TestResults({title, results, empty = '暂无测试结果。', className, compact, actions, onRerun, onFix}: TestResultsProps) {
+export function TestResults({title, results, empty, className, compact, actions, onRerun, onFix}: TestResultsProps) {
+  const en = useLocale() === 'en-US';
+  if (empty === undefined) empty = en ? "No test results yet." : '暂无测试结果。';
   const titleId = useId();
   const [failedOnly, setFailedOnly] = useState(false);
   const pending = useRef(false);
@@ -104,24 +111,24 @@ export function TestResults({title, results, empty = '暂无测试结果。', cl
       <strong id={titleId}>{title}</strong>
       {actions}
       {onRerun && <Button ref={rerunButton} size="sm" variant="secondary" aria-disabled={busy} onClick={() => void rerun()}>
-        {busy ? '测试运行中' : '重新运行测试'}
+        {busy ? (en ? "Running tests" : '测试运行中') : (en ? "Rerun tests" : '重新运行测试')}
       </Button>}
       {!compact && results.length > 0 && <Button size="sm" variant="secondary" aria-pressed={failedOnly}
-        onClick={() => setFailedOnly(value => !value)}>只看失败</Button>}
+        onClick={() => setFailedOnly(value => !value)}>{en ? "Failures only" : "只看失败"}</Button>}
     </div>
-    {error && <div role="alert">测试运行失败，请重新运行。</div>}
-    {results.length > 0 && <div className="rw-test-results-totals" aria-label="测试统计" role="group" aria-live="polite">
-      <strong title="通过数除以通过和失败的总数">通过率 {rate}</strong>
+    {error && <div role="alert">{en ? "Test run failed. Try again." : "测试运行失败，请重新运行。"}</div>}
+    {results.length > 0 && <div className="rw-test-results-totals" aria-label={en ? "Test summary" : "测试统计"} role="group" aria-live="polite">
+      <strong title={en ? "Passed divided by passed and failed" : "通过数除以通过和失败的总数"}>{en ? "Pass rate " : "通过率 "}{rate}</strong>
       {(Object.keys(totals) as TestResultState[]).filter(state => totals[state] > 0 || (state !== 'running' && state !== 'pending')).map(state =>
-        <Badge key={state} tone={tones[state]}>{labels[state]} {totals[state]}</Badge>)}
-      {compact && <div role="group" aria-label="筛选测试">
-        <Button size="sm" variant="quiet" aria-pressed={!failedOnly} onClick={() => setFailedOnly(false)}>全部</Button>
-        <Button size="sm" variant="quiet" aria-pressed={failedOnly} onClick={() => setFailedOnly(true)}>只看失败</Button>
+        <Badge key={state} tone={tones[state]}>{(en ? labelsEn : labels)[state]} {totals[state]}</Badge>)}
+      {compact && <div role="group" aria-label={en ? "Filter tests" : "筛选测试"}>
+        <Button size="sm" variant="quiet" aria-pressed={!failedOnly} onClick={() => setFailedOnly(false)}>{en ? "All" : "全部"}</Button>
+        <Button size="sm" variant="quiet" aria-pressed={failedOnly} onClick={() => setFailedOnly(true)}>{en ? "Failures only" : "只看失败"}</Button>
       </div>}
     </div>}
     {visible.length > 0
-      ? <ul role="list" aria-label={title + '明细'}>{visible.map(result =>
+      ? <ul role="list" aria-label={title + (en ? " details" : '明细')}>{visible.map(result =>
         <ResultRow key={result.id + ':' + result.state} result={result} compact={compact} onFix={!busy && onFix ? fix : undefined}/>)}</ul>
-      : <div className="rw-test-results-empty">{results.length === 0 ? empty : busy ? '正在测试，请稍候。' : '这次运行没有失败项。'}</div>}
+      : <div className="rw-test-results-empty">{results.length === 0 ? empty : busy ? (en ? "Running tests…" : '正在测试，请稍候。') : (en ? "No failures." : '这次运行没有失败项。')}</div>}
   </section>;
 }

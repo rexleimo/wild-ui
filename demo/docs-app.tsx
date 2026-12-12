@@ -128,6 +128,9 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
     {!query && <section aria-labelledby="patterns-heading" className="docs-index">
       <div className="docs-index-title"><h2 id="patterns-heading">业务场景</h2></div>
       <div className="docs-tiles docs-patterns">
+        <a className="rw-pressable" href="#/patterns/business"><span><strong>业务组件</strong><small>服务端表格、部署步骤与仪表盘</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/ai-lab"><span><strong>模型对比</strong><small>模板、语音与并行执行</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/playground"><span><strong>Playground</strong><small>编辑 JSX 和 JSON，实时预览</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/system"><span><strong>设计系统</strong><small>在模型目录中切换中英文、密度与主题</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/navigation"><span><strong>导航工作台</strong><small>可折叠侧栏、移动抽屉与键盘命令</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/ai-workbench"><span><strong>AI 对话工作台</strong><small>引用稿件、对话生成与逐块采纳</small></span><span aria-hidden="true">↗</span></a>

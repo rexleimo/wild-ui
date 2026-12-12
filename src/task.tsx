@@ -1,3 +1,5 @@
+'use client';
+import { useLocale } from './locale.js';
 import type { ReactNode } from 'react';
 import { Badge } from './surfaces.js';
 import { Progress } from './progress.js';
@@ -12,6 +14,13 @@ const metadata = {
   failed: ['失败', 'danger'],
   cancelled: ['已取消', 'neutral'],
 } as const;
+const metadataEn = {
+  queued: ["Queued", 'neutral'],
+  running: ["In progress", 'info'],
+  done: ["Complete", 'success'],
+  failed: ["Failed", 'danger'],
+  cancelled: ["Cancelled", 'neutral'],
+} as const;
 
 export interface TaskProps {
   title: string;
@@ -25,14 +34,15 @@ export interface TaskProps {
 }
 
 export function Task({ title, state, stateLabel, description, progress, actions, className }: TaskProps) {
-  const [label, tone] = metadata[state];
+  const en = useLocale() === 'en-US';
+  const [label, tone] = (en ? metadataEn : metadata)[state];
   return <div className={classes('rw-task', className)} data-state={state}>
     <div className="rw-task-head">
       <strong>{title}</strong>
       <Badge tone={tone}>{stateLabel ?? label}</Badge>
     </div>
     {description && <div className="rw-task-description">{description}</div>}
-    {progress !== undefined && <Progress label={title + '进度'} value={progress} />}
+    {progress !== undefined && <Progress label={title + (en ? " progress" : '进度')} value={progress} />}
     {actions && <div className="rw-task-actions">{actions}</div>}
   </div>;
 }

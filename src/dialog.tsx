@@ -1,4 +1,5 @@
 'use client';
+import { useLocale } from './locale.js';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { Dialog as Base } from '@base-ui/react/dialog';
 import { AlertDialog as BaseAlert } from '@base-ui/react/alert-dialog';
@@ -38,7 +39,13 @@ const Trigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<typeof Ba
 Trigger.displayName = 'Dialog.Trigger';
 
 const Close = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<typeof Base.Close>>(
-  ({ render, ...props }, ref) => <Base.Close {...props} ref={ref} render={render ?? <Button variant="secondary" />} />
+  ({ render, ...props }, ref) => {
+    const locale = useLocale();
+    const icon = props.children == null || props.children === '×';
+    const fallback = locale === 'zh-CN' ? '关闭' : 'Close';
+    return <Base.Close aria-label={icon && !props['aria-labelledby'] ? fallback : undefined}
+      {...props} ref={ref} render={render ?? <Button variant="secondary" />} />;
+  }
 );
 Close.displayName = 'Dialog.Close';
 

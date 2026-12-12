@@ -1,5 +1,6 @@
+import { readArchive, useArchive, type Conversation } from './session-store';
 import { useRef, useState } from 'react';
-import { AIChat, ConversationHistory, type ChatSession, type MessagePart, Button, Checkpoint, CodeBlock, Confirmation, DiffView, Empty, type AIChatRequest, type CodeSnippet, type DiffReview } from '../src';
+import { AIChat, ConversationHistory, type MessagePart, Button, Checkpoint, CodeBlock, Confirmation, DiffView, Empty, type AIChatRequest, type CodeSnippet, type DiffReview } from '../src';
 
 const sample = `export function formatRequests(count: number) {
   return count.toLocaleString('zh-CN') + ' 次';
@@ -38,7 +39,6 @@ async function* respond({ messages, signal, attempt }: AIChatRequest): AsyncGene
 type Snapshot = CodeSnippet & { title: string };
 const version = (i: number) => 'CP-' + String(i + 1).padStart(2, '0');
 
-type Conversation = { id: string; name?: string; session?: ChatSession };
 
 function describe({ id, name, session }: Conversation) {
   const prompts = session?.turns.map(turn => turn.prompt.text) ?? [];
@@ -48,9 +48,11 @@ function describe({ id, name, session }: Conversation) {
 }
 
 export function CodeWorkbench() {
-  const nextId = useRef(2);
-  const [sessions, setSessions] = useState<Conversation[]>([{ id: '1' }]);
-  const [active, setActive] = useState('1');
+  const [initial] = useState(readArchive);
+  const nextId = useRef(1 + Math.max(...initial.sessions.map(item => Number(item.id))));
+  const [sessions, setSessions] = useState(initial.sessions);
+  const [active, setActive] = useState(initial.active);
+  const failed = useArchive(sessions, active);
   function create() {
     const id = String(nextId.current++);
     setSessions(previous => [{ id }, ...previous]);
@@ -99,8 +101,8 @@ export function CodeWorkbench() {
     <section className="ai-review-panel" aria-label="代码对话">
       <header className="ai-review-panel-heading"><h1>代码助手</h1><ConversationHistory items={sessions.map(describe)} current={active}
         onSelect={setActive} onCreate={create} onDelete={remove} onRename={(id, name) => update(id, { name })}
-        description="记录仅保留在本页，刷新后清空。切换会话会停止生成，右侧画布独立保留。"/></header>
-      <div className="ai-session-title"><strong>{describe(selected).title}</strong><small>本地模拟 · 不执行代码</small></div>
+        description="记录、草稿和附件原文保存在本标签页，刷新后恢复。切换会话会停止生成，画布仅在本页共享。"/></header>
+      <div className="ai-session-title"><strong>{describe(selected).title}</strong><small role="status">{failed ? '无法保存，仅保留在内存' : '本地模拟 · 标签页内保存'}</small></div>
       <AIChat key={active} contextWindow={4096} initialSession={selected.session}
         onSessionChange={session => update(active, { session })} label="代码对话记录" assistant="代码助手" stream={respond} onOpenCode={open}
         suggestions={['生成请求量格式化函数', '生成延迟格式化函数', '生成 JSON 配置', '生成 Markdown 说明', '生成代码预览']}

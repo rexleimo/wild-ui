@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from './locale.js';
 import { useRef, type ReactNode } from 'react';
 import { Button } from './button.js';
 
@@ -14,7 +15,9 @@ export interface FilePickerProps {
 }
 
 export function FilePicker({ onSelect, accept, multiple = false, disabled = false,
-  label = '添加附件', descriptionId, renderTrigger }: FilePickerProps) {
+  label, descriptionId, renderTrigger }: FilePickerProps) {
+  const en = useLocale() === 'en-US';
+  if (label === undefined) label = en ? "Add attachment" : '添加附件';
   const input = useRef<HTMLInputElement>(null);
   const open = () => { if (!disabled) input.current?.click(); };
   return <>

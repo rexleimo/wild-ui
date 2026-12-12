@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from './locale.js';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { Context } from './context.js';
@@ -124,29 +125,33 @@ export interface AssistantTurnProps {
 }
 
 export function AssistantTurn({ label, markdown, parts, status, onRegenerate, branch, tasks, actionable = true }: AssistantTurnProps) {
+  const en = useLocale() === 'en-US';
   const generating = status === 'streaming';
   // Regenerated answers can reuse part IDs. Associate decisions with the exact snapshot.
   const [reviews] = useState<ReviewCache>(() => new WeakMap());
   return <Message role="assistant" label={label} status={status} actions={!generating && (branch || onRegenerate) && <>
-    {branch && <div className="rw-answer-versions" role="group" aria-label="回答版本">
-      <Button size="sm" variant="quiet" aria-label="上一版回答" disabled={branch.current === 0}
+    {branch && <div className="rw-answer-versions" role="group" aria-label={en ? "Answer versions" : "回答版本"}>
+      <Button size="sm" variant="quiet" aria-label={en ? "Previous answer" : "上一版回答"} disabled={branch.current === 0}
         onClick={() => branch.onChange(branch.current - 1)}>‹</Button>
       <span>{branch.current + 1} / {branch.total}</span>
-      <Button size="sm" variant="quiet" aria-label="下一版回答" disabled={branch.current + 1 >= branch.total}
+      <Button size="sm" variant="quiet" aria-label={en ? "Next answer" : "下一版回答"} disabled={branch.current + 1 >= branch.total}
         onClick={() => branch.onChange(branch.current + 1)}>›</Button>
     </div>}
-    {onRegenerate && <Button size="sm" variant="secondary" onClick={onRegenerate}>重新生成</Button>}
+    {onRegenerate && <Button size="sm" variant="secondary" onClick={onRegenerate}>{en ? "Regenerate" : "重新生成"}</Button>}
   </>}>
     {parts ? <div className="rw-message-parts" key={branch?.current ?? 0}>
       {parts.map((part, index) => <PartView key={part.id} part={part} tasks={tasks} reviews={reviews} actionable={actionable && !status}
         streaming={Boolean(status) && index === parts.length - 1}/>)}
     </div> : <StreamingMarkdown markdown={markdown ?? ''} streaming={Boolean(status)}/>}
-    {status === 'error' && <p>未能完成回复，请重新生成。</p>}
+    {status === 'error' && <p>{en ? "Unable to finish the reply. Try again." : "未能完成回复，请重新生成。"}</p>}
   </Message>;
 }
 
-export function AIChat({ stream, assistant = '助手', label = 'AI 对话', empty, suggestions, composer, tasks, header, onOpenCode,
+export function AIChat({ stream, assistant, label, empty, suggestions, composer, tasks, header, onOpenCode,
   contextWindow, countTokens = estimateTokens, initialSession, onSessionChange }: AIChatProps) {
+  const en = useLocale() === 'en-US';
+  if (assistant === undefined) assistant = en ? "Assistant" : '助手';
+  if (label === undefined) label = en ? "AI chat" : 'AI 对话';
   const [draft, setDraft] = useState<ComposerDraft>(initialSession?.draft ?? { text: '' });
   const [turns, setTurns] = useState<Turn[]>(() => restoreTurns(initialSession?.turns ?? []));
   const [includeHistory, setIncludeHistory] = useState(initialSession?.includeHistory ?? true);
@@ -220,23 +225,23 @@ export function AIChat({ stream, assistant = '助手', label = 'AI 对话', empt
     }
   }
 
-  return <Chat className="rw-ai-chat" header={header} label={label} announcement={waiting ? '等待操作确认' : last && !latestAnswer?.status ? '回复已完成' : ''}
+  return <Chat className="rw-ai-chat" header={header} label={label} announcement={waiting ? (en ? "Waiting for confirmation" : '等待操作确认') : last && !latestAnswer?.status ? (en ? "Reply complete" : '回复已完成') : ''}
     empty={<div className="rw-chat-start">
-      {empty ?? <strong>开始对话</strong>}
+      {empty ?? <strong>{en ? "Start a conversation" : "开始对话"}</strong>}
       {suggestions?.map(prompt => <Button key={prompt} variant="secondary" size="sm"
         onClick={() => void generate({ ...draft, text: prompt })}>{prompt}</Button>)}
     </div>}
     composer={<Composer {...composer} sendDisabled={over} contextBar={capacity && <div className="rw-chat-budget">
-      <Context label="预计 Token" usedTokens={used} maxTokens={capacity} parts={[
-        { id: 'history', label: '历史消息', tokens: historyTokens },
-        { id: 'text', label: '当前输入', tokens: countTokens(draft.text) },
+      <Context label={en ? "Estimated tokens" : "预计 Token"} usedTokens={used} maxTokens={capacity} parts={[
+        { id: 'history', label: (en ? "History" : '历史消息'), tokens: historyTokens },
+        { id: 'text', label: (en ? "Current input" : '当前输入'), tokens: countTokens(draft.text) },
         ...(draft.references ?? []).map(r => ({ id: 'ref-' + r.id, label: '@' + r.label, tokens: countTokens(r.content) })),
         ...(draft.attachments ?? []).map(f => ({ id: 'file-' + f.id, label: f.name, tokens: countTokens(f.content) })),
       ]} actions={!!(draft.attachments?.length || draft.references?.length) &&
-        <Button size="sm" variant="secondary" onClick={() => setDraft({ text: draft.text })}>清除引用和附件</Button>}/>
+        <Button size="sm" variant="secondary" onClick={() => setDraft({ text: draft.text })}>{en ? "Clear references and attachments" : "清除引用和附件"}</Button>}/>
       {turns.length > 0 && <label><input type="checkbox" checked={includeHistory} disabled={busy}
-        onChange={e => setIncludeHistory(e.target.checked)}/>携带历史</label>}
-      {over && <small role="status">已超出上下文容量，请缩短输入或减少引用。</small>}
+        onChange={e => setIncludeHistory(e.target.checked)}/>{en ? "Include history" : "携带历史"}</label>}
+      {over && <small role="status">{en ? "Context limit exceeded. Shorten the message or remove references." : "已超出上下文容量，请缩短输入或减少引用。"}</small>}
     </div>} busy={busy} disabled={waiting} value={draft} onChange={setDraft}
       onSend={prompt => void generate(prompt)} onStop={stop}/>}>
     {turns.length ? turns.map((turn, i) => {

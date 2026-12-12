@@ -1,0 +1,15 @@
+.wild-lab main { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.5rem; max-width: 72rem; }
+.wild-lab main > header { margin: .5rem 0; }
+.wild-lab h2 { font-size: 1.18rem; margin-bottom: .5rem; }
+.lab-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; align-items: start; }
+.wild-lab .system-example { align-content: start; }
+.wild-lab .system-search select { width: auto; }
+.wild-lab :is(input, audio, img, .rw-input) { min-width: 0; max-width: 100%; }
+.wild-lab label { display: grid; gap: .4rem; font-size: .9rem; min-width: 0; }
+.wild-lab label:has(> [type=checkbox]) { display: flex; align-items: center; }
+.lab-actions { display: flex; align-items: center; gap: .65rem 1rem; flex-wrap: wrap; }
+.lab-actions > select { width: auto; }
+.wild-lab summary { cursor: pointer; padding-block: .5rem; font-weight: bold; }
+.wild-lab output { display: block; margin-top: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wild-lab .lab-editor { background: var(--rw-strong); color: var(--rw-surface); font: .88rem/1.7 var(--rw-mono); resize: vertical; }
+@media(max-width: 44rem) { .lab-pair { grid-template-columns: minmax(0,1fr); } }

@@ -296,6 +296,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
       <nav className="model-admin-nav" aria-label="管理台示例">
         <a className="rw-pressable" href="#/">返回文档</a>
         <a className="rw-pressable" href="#/patterns/system">设计系统</a>
+        <a className="rw-pressable" href="#/patterns/business">服务端表格</a>
         <a className="rw-pressable" href="#/patterns/model-admin" aria-current={!virtual && !large ? 'page' : undefined}>分页</a>
         <a className="rw-pressable" href="#/patterns/model-admin/pagination" aria-current={large ? 'page' : undefined}>分页 · 10,000 条</a>
         <a className="rw-pressable" href="#/patterns/model-admin/virtual" aria-current={virtual ? 'page' : undefined}>虚拟滚动 · 10,000 条</a>

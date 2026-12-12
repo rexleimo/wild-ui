@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from './locale.js';
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AttachmentItem } from './attachment-item.js';
 import { Button } from './button.js';
@@ -58,20 +59,23 @@ function resize(input: HTMLTextAreaElement) {
 }
 
 function Preview({ title, content, caption }: { title: string; content: string; caption: string }) {
+  const en = useLocale() === 'en-US';
   return <Dialog.Root>
-    <Dialog.Trigger className="rw-composer-preview-trigger" aria-label={caption.startsWith('@') ? '预览 ' + caption : caption + ' ' + title}
+    <Dialog.Trigger className="rw-composer-preview-trigger" aria-label={caption.startsWith('@') ? (en ? "Preview " : '预览 ') + caption : caption + ' ' + title}
       render={<button type="button"/>}>{caption}</Dialog.Trigger>
     <Dialog.Content className="rw-composer-preview">
       <Dialog.Title>{title}</Dialog.Title>
-      <Dialog.Description>{lengthOf(content).toLocaleString('zh-CN')} 字</Dialog.Description>
+      <Dialog.Description>{lengthOf(content).toLocaleString(en ? 'en-US' : 'zh-CN')}{en ? " characters" : " 字"}</Dialog.Description>
       <pre tabIndex={0} aria-label={title}>{content}</pre>
-      <div className="rw-dialog-actions"><Dialog.Close>关闭预览</Dialog.Close></div>
+      <div className="rw-dialog-actions"><Dialog.Close>{en ? "Close preview" : "关闭预览"}</Dialog.Close></div>
     </Dialog.Content>
   </Dialog.Root>;
 }
 
-export function Composer({ value, onChange, onSend, onStop, disabled, busy, sendDisabled, contextBar, label = '消息', placeholder,
+export function Composer({ value, onChange, onSend, onStop, disabled, busy, sendDisabled, contextBar, label, placeholder,
   references = [], commands = [], pasteThreshold = 500, modelSelector, characterBudget }: ComposerProps) {
+  const en = useLocale() === 'en-US';
+  if (label === undefined) label = en ? "Message" : '消息';
   const id = useId();
   const input = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -89,7 +93,7 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
   const matches = menu ? options.filter(item =>
     [item.label, 'name' in item ? item.name : item.description].join(' ').toLowerCase().includes(menu.query.toLowerCase())) : [];
   const active = Math.min(index, matches.length - 1);
-  const menuTitle = menu?.trigger === '@' ? '引用上下文' : '快捷指令';
+  const menuTitle = menu?.trigger === '@' ? (en ? "Context" : '引用上下文') : (en ? "Commands" : '快捷指令');
 
   useLayoutEffect(() => {
     const el = input.current;
@@ -150,21 +154,21 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
     <label className="rw-sr-only" htmlFor={id}>{label}</label>
     {contextBar}
     <InputGroup>
-      {hasItems && <ul className="rw-composer-items" aria-label="随消息发送的内容">
+      {hasItems && <ul className="rw-composer-items" aria-label={en ? "Message attachments" : "随消息发送的内容"}>
         {selected.map(ref => <li className="rw-composer-reference" key={'ref-' + ref.id}>
           <Preview title={ref.label} content={ref.content} caption={'@' + ref.label}/>
-          <button type="button" aria-label={'移除 ' + ref.label} disabled={disabled}
+          <button type="button" aria-label={(en ? "Remove " : '移除 ') + ref.label} disabled={disabled}
             onClick={() => { onChange({ ...value, references: selected.filter(item => item.id !== ref.id) }); input.current?.focus(); }}>×</button>
         </li>)}
         {attachments.map(file => <AttachmentItem key={file.id} name={file.name}
-          detail={<Preview title={file.name} content={file.content} caption={lengthOf(file.content) + ' 字 · 预览'}/>}
+          detail={<Preview title={file.name} content={file.content} caption={lengthOf(file.content) + (en ? " characters · Preview" : ' 字 · 预览')}/>}
           onRemove={disabled ? undefined : () => {
             onChange({ ...value, attachments: attachments.filter(item => item.id !== file.id) });
             input.current?.focus();
           }}/>)}
       </ul>}
       <textarea ref={input} rows={1} id={id} className="rw-input" value={text} disabled={disabled}
-        placeholder={placeholder ?? '输入消息…'} aria-describedby={id + '-help'}
+        placeholder={placeholder ?? (en ? "Type a message…" : '输入消息…')} aria-describedby={id + '-help'}
         aria-autocomplete={commands.length || references.length ? 'list' : undefined}
         aria-controls={menu ? id + '-list' : undefined}
         aria-activedescendant={menu && active >= 0 ? id + '-option-' + active : undefined}
@@ -183,7 +187,7 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
           event.preventDefault();
           const el = event.currentTarget;
           const n = ++sequence.current;
-          const file = { id: id + '-paste-' + n, name: '粘贴文本-' + n + '.txt', content };
+          const file = { id: id + '-paste-' + n, name: (en ? "Pasted text-" : '粘贴文本-') + n + '.txt', content };
           caret.current = el.selectionStart;
           show(null);
           onChange({ ...value, text: text.slice(0, el.selectionStart) + text.slice(el.selectionEnd),
@@ -212,24 +216,24 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
           }
         }}/>
       <InputGroupAddon className="rw-composer-bar">
-        {references.length > 0 && <Button size="sm" variant="quiet" disabled={disabled} aria-label="引用上下文"
-          aria-haspopup="listbox" aria-expanded={menu?.trigger === '@'} onClick={() => open('@')}>@<span>引用</span></Button>}
-        {commands.length > 0 && <Button size="sm" variant="quiet" disabled={disabled} aria-label="快捷指令"
-          aria-haspopup="listbox" aria-expanded={menu?.trigger === '/'} onClick={() => open('/')}>/<span>指令</span></Button>}
+        {references.length > 0 && <Button size="sm" variant="quiet" disabled={disabled} aria-label={en ? "Context" : "引用上下文"}
+          aria-haspopup="listbox" aria-expanded={menu?.trigger === '@'} onClick={() => open('@')}>@<span>{en ? "References" : "引用"}</span></Button>}
+        {commands.length > 0 && <Button size="sm" variant="quiet" disabled={disabled} aria-label={en ? "Commands" : "快捷指令"}
+          aria-haspopup="listbox" aria-expanded={menu?.trigger === '/'} onClick={() => open('/')}>/<span>{en ? "Commands" : "指令"}</span></Button>}
         <div className="rw-composer-model">{modelSelector}</div>
-        {characterBudget && characterBudget > 0 ? <span role="meter" className="rw-composer-meter" aria-label="输入字符用量"
-          aria-valuemin={0} aria-valuemax={characterBudget} aria-valuenow={Math.min(size, characterBudget)} aria-valuetext={size + ' 字'}
-          title={'输入与附件共 ' + size + ' 字，参考容量 ' + characterBudget + ' 字'}
+        {characterBudget && characterBudget > 0 ? <span role="meter" className="rw-composer-meter" aria-label={en ? "Character count" : "输入字符用量"}
+          aria-valuemin={0} aria-valuemax={characterBudget} aria-valuenow={Math.min(size, characterBudget)} aria-valuetext={size + (en ? " characters" : ' 字')}
+          title={(en ? "Input and attachments " : '输入与附件共 ') + size + (en ? " characters, target " : ' 字，参考容量 ') + characterBudget + (en ? " characters" : ' 字')}
           style={{ backgroundImage: 'conic-gradient(currentColor ' + Math.min(100, size / characterBudget * 100) + '%, var(--rw-grid) 0)' }}/> : null}
         {busy && onStop ? <Button size="sm" variant="secondary" onClick={event => {
           // The same button becomes a submit control as soon as generation stops.
           event.preventDefault();
           onStop();
-        }} disabled={disabled}>停止生成</Button>
-          : <Button type="submit" size="sm" disabled={!canSend}>发送</Button>}
+        }} disabled={disabled}>{en ? "Stop generating" : "停止生成"}</Button>
+          : <Button type="submit" size="sm" disabled={!canSend}>{en ? "Send" : "发送"}</Button>}
       </InputGroupAddon>
     </InputGroup>
-    <small className="rw-sr-only" id={id + '-help'}>Enter 发送，Shift + Enter 换行。粘贴至少 {pasteThreshold} 字会转为附件。</small>
+    <small className="rw-sr-only" id={id + '-help'}>{en ? "Enter to send, Shift + Enter for a new line. Pastes of at least " : "Enter 发送，Shift + Enter 换行。粘贴至少 "}{pasteThreshold}{en ? " characters become attachments." : " 字会转为附件。"}</small>
     {menu && <div className="rw-composer-menu">
       <strong>{menuTitle}</strong>
       <div id={id + '-list'} role="listbox" aria-label={menuTitle} ref={list}>
@@ -240,7 +244,7 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
           <small>{'name' in item ? item.label : item.description}</small>
         </div>)}
       </div>
-      {!matches.length && <p role="status">没有匹配项</p>}
+      {!matches.length && <p role="status">{en ? "No matches" : "没有匹配项"}</p>}
     </div>}
   </form>;
 }

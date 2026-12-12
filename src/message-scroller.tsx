@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from './locale.js';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes } from './theme.js';
@@ -14,8 +15,11 @@ export interface MessageScrollerProps {
 }
 
 export function MessageScroller({
-  children, label = '对话记录', latestLabel = '回到最新消息', endThreshold = 24, className,
+  children, label, latestLabel, endThreshold = 24, className,
 }: MessageScrollerProps) {
+  const en = useLocale() === 'en-US';
+  if (label === undefined) label = en ? "Chat history" : '对话记录';
+  if (latestLabel === undefined) latestLabel = en ? "Jump to latest" : '回到最新消息';
   const id = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);

@@ -1,4 +1,5 @@
 'use client';
+import { useLocale } from './locale.js';
 import { useId, useState } from 'react';
 import { Button } from './button.js';
 
@@ -45,7 +46,9 @@ function Branch({node,expanded,toggle,selectedId,onSelect}: BranchProps) {
 }
 
 /** A nested disclosure list. File reads, permissions and selected content are application-owned. */
-export function FileTree({nodes,label='文件目录',selectedId,onSelect,defaultExpanded,expanded,onExpandedChange}:FileTreeProps) {
+export function FileTree({nodes,label,selectedId,onSelect,defaultExpanded,expanded,onExpandedChange}:FileTreeProps) {
+  const en = useLocale() === 'en-US';
+  if (label === undefined) label = en ? "Files" : '文件目录';
   const [local,setLocal]=useState(()=>new Set(defaultExpanded));
   const openIds=expanded?new Set(expanded):local;
   function toggle(id:string) {

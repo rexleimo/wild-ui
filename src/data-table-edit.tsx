@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type ComponentPropsWithoutRef } from 'react';
+import { useLocale } from './locale.js';
 import { Tooltip } from './tooltip.js';
 
 type EditableCellProps = ComponentPropsWithoutRef<'td'> & {
@@ -12,6 +13,7 @@ type EditableCellProps = ComponentPropsWithoutRef<'td'> & {
 };
 
 export function EditableCell({ rowHeader, value, numeric, label, onCommit, children, ...props }: EditableCellProps) {
+  const zh = useLocale() === 'zh-CN';
   const Cell = rowHeader ? 'th' : 'td';
   const [initial, setInitial] = useState<string>();
   const [pending, setPending] = useState<string>();
@@ -38,7 +40,7 @@ export function EditableCell({ rowHeader, value, numeric, label, onCommit, child
       await onCommit(next);
     } catch (reason) {
       setError({
-        message: reason instanceof Error && reason.message ? reason.message : 'Could not save changes.',
+        message: reason instanceof Error && reason.message ? reason.message : zh ? '无法保存修改。' : 'Could not save changes.',
         restoreFocus: trigger.current?.ownerDocument.activeElement === trigger.current,
       });
     } finally {

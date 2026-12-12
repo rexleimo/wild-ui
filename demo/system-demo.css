@@ -21,3 +21,9 @@
   .system-settings .rw-choice { margin-inline-start: 0; }
   .system-settings .rw-segmented { flex: 1 1 100%; }
 }
+
+.system-theme { border-block-start: 1px solid var(--rw-outline); margin-bottom: 1rem; }
+.system-theme summary { padding: .7rem 0; cursor: pointer; font-weight: 700; }
+.system-theme label { display: grid; gap: .3rem; min-width: 0; font-size: .9rem; font-weight: 600; }
+.system-theme input { accent-color: var(--rw-accent); max-width: 100%; }
+.system-theme input[type=color] { inline-size: 6rem; height: 2.5rem; }

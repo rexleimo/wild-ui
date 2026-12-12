@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from './locale.js';
 import { useState } from 'react';
 import { Button } from './button.js';
 import { Drawer } from './dialog.js';
@@ -20,6 +21,7 @@ export interface ConversationHistoryProps {
 }
 
 export function ConversationHistory({ items, current, onSelect, onCreate, onRename, onDelete, description }: ConversationHistoryProps) {
+  const en = useLocale() === 'en-US';
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [edit, setEdit] = useState<{ id: string; title: string }>();
@@ -31,40 +33,40 @@ export function ConversationHistory({ items, current, onSelect, onCreate, onRena
   }
   const matches = items.filter(item => [item.title, item.searchText].some(text => text?.toLowerCase().includes(query.trim().toLowerCase())));
   return <Drawer.Root open={open} onOpenChange={show}>
-    <Drawer.Trigger render={<Button size="sm" variant="secondary"/>}>会话历史</Drawer.Trigger>
+    <Drawer.Trigger render={<Button size="sm" variant="secondary"/>}>{en ? "Conversations" : "会话历史"}</Drawer.Trigger>
     <Drawer.Content className="rw-conversations">
-      <Drawer.Title>会话历史</Drawer.Title>
-      <Drawer.Description>{description ?? '搜索、重命名或删除对话。'}</Drawer.Description>
+      <Drawer.Title>{en ? "Conversations" : "会话历史"}</Drawer.Title>
+      <Drawer.Description>{description ?? (en ? "Search, rename or delete conversations." : '搜索、重命名或删除对话。')}</Drawer.Description>
       <div className="rw-tool-row">
-        <input type="search" className="rw-input" aria-label="搜索会话" placeholder="搜索标题或内容" value={query}
+        <input type="search" className="rw-input" aria-label={en ? "Search conversations" : "搜索会话"} placeholder={en ? "Search titles or content" : "搜索标题或内容"} value={query}
           onChange={e => { clear(); setQuery(e.target.value); }}/>
-        <Button size="sm" onClick={() => { onCreate(); show(false); }}>新建会话</Button>
+        <Button size="sm" onClick={() => { onCreate(); show(false); }}>{en ? "New conversation" : "新建会话"}</Button>
       </div>
-      {!matches.length && <p role="status">没有匹配的会话</p>}
+      {!matches.length && <p role="status">{en ? "No matching conversations" : "没有匹配的会话"}</p>}
       {matches.map(item => <div className="rw-tool-row" key={item.id}>
         {edit?.id === item.id ? <form className="rw-tool-row" onSubmit={e => {
           e.preventDefault();
           if (edit.title.trim()) { onRename(item.id, edit.title.trim()); clear(); setQuery(''); }
         }}>
-          <input className="rw-input" aria-label="会话名称" autoFocus maxLength={64} value={edit.title}
+          <input className="rw-input" aria-label={en ? "Conversation name" : "会话名称"} autoFocus maxLength={64} value={edit.title}
             onChange={e => setEdit({ ...edit, title: e.target.value })}/>
-          <Button type="submit" size="sm" disabled={!edit.title.trim()}>保存名称</Button>
-          <Button size="sm" variant="quiet" onClick={clear}>取消</Button>
+          <Button type="submit" size="sm" disabled={!edit.title.trim()}>{en ? "Save name" : "保存名称"}</Button>
+          <Button size="sm" variant="quiet" onClick={clear}>{en ? "Cancel" : "取消"}</Button>
         </form> : <>
           <Button size="sm" variant={current === item.id ? 'secondary' : 'quiet'} aria-current={current === item.id || undefined}
             onClick={() => { onSelect(item.id); show(false); }}>{item.title}</Button>
           {remove === item.id ? <>
-            <Button size="sm" onClick={() => { onDelete(item.id); clear(); }}>确认删除</Button>
-            <Button size="sm" variant="quiet" onClick={clear}>取消</Button>
+            <Button size="sm" onClick={() => { onDelete(item.id); clear(); }}>{en ? "Confirm deletion" : "确认删除"}</Button>
+            <Button size="sm" variant="quiet" onClick={clear}>{en ? "Cancel" : "取消"}</Button>
           </> : <>
-            <Button size="sm" variant="quiet" aria-label={'重命名 ' + item.title}
-              onClick={() => { clear(); setEdit({ id: item.id, title: item.title }); }}>重命名</Button>
-            <Button size="sm" variant="quiet" aria-label={'删除 ' + item.title}
-              onClick={() => { clear(); setRemove(item.id); }}>删除</Button>
+            <Button size="sm" variant="quiet" aria-label={(en ? "Rename " : '重命名 ') + item.title}
+              onClick={() => { clear(); setEdit({ id: item.id, title: item.title }); }}>{en ? "Rename" : "重命名"}</Button>
+            <Button size="sm" variant="quiet" aria-label={(en ? "Delete " : '删除 ') + item.title}
+              onClick={() => { clear(); setRemove(item.id); }}>{en ? "Delete" : "删除"}</Button>
           </>}
         </>}
       </div>)}
-      <Drawer.Close>关闭历史</Drawer.Close>
+      <Drawer.Close>{en ? "Close history" : "关闭历史"}</Drawer.Close>
     </Drawer.Content>
   </Drawer.Root>;
 }

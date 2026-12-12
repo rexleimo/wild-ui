@@ -1,3 +1,4 @@
+'use client';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useLocale } from './locale.js';
 import { Button } from './button.js';

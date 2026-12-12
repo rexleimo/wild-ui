@@ -1,4 +1,5 @@
 'use client';
+import { useLocale } from './locale.js';
 import { useId, useState } from 'react';
 import { Button } from './button.js';
 import { classes } from './theme.js';
@@ -19,7 +20,9 @@ export interface SourcesProps {
   className?: string;
 }
 
-export function Sources({items, label='来源', defaultOpen=false, className}: SourcesProps) {
+export function Sources({items, label, defaultOpen=false, className}: SourcesProps) {
+  const en = useLocale() === 'en-US';
+  if (label === undefined) label = en ? "Sources" : '来源';
   const id = useId();
   const [open, setOpen] = useState(defaultOpen);
   if (!items.length) return null;

@@ -4,6 +4,9 @@ import '../src/styles.css';
 import './workbench.css';
 const DocsApp = lazy(() => import('./docs-app').then(module => ({ default: module.DocsApp })));
 const Examples = lazy(() => import('./examples'));
+const Business = lazy(() => import('./business'));
+const AiLab = lazy(() => import('./ai-lab'));
+const Playground = lazy(() => import('./playground'));
 const SystemDemo = lazy(() => import('./system-demo'));
 const NavigationPattern = lazy(() => import('./command-catalog').then(module => ({ default: module.NavigationPattern })));
 const AIWorkbench = lazy(() => import('./ai-workbench'));
@@ -48,6 +51,9 @@ function subscribeRoute(update: () => void) {
 const getRoute = () => window.location.hash;
 function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
+  const Lab = route === '#/patterns/business' ? Business : route === '#/patterns/ai-lab' ? AiLab :
+    route === '#/patterns/playground' ? Playground : null;
+  if (Lab) return <Suspense fallback={<p role="status">正在加载示例…</p>}><Lab/></Suspense>;
   if (route === '#/patterns/navigation') return <Suspense fallback={<SearchLoading/>}><SearchRoute><NavigationPattern /></SearchRoute></Suspense>;
   if (route === '#/patterns/ai-workbench' || route === '#/patterns/ai-workbench/code') {
     return <Suspense fallback={<p role="status">正在加载工作台…</p>}><AIWorkbench codeMode={route.endsWith('/code')} /></Suspense>;

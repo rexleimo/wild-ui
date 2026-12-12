@@ -46,7 +46,7 @@ export function ModelPages({ locale, density }: { locale: Locale; density: Densi
 ### 从单组件配置迁移
 
 1. 用 `LocaleProvider` 包住最外层 `Theme`，传入 `zh-CN` 或 `en-US`。`Theme` 将语言写入 `lang`。未使用 Provider 时，各组件保留原有默认语言。可用 `useLocale()` 获取当前语言，未配置时返回 `undefined`。
-2. 保留业务字段、错误信息和特殊提示。显式传入的组件文案优先。可逐项移除与内置翻译重复的 `labels`。本轮覆盖 Alert、Spinner、Form、Upload、Calendar、DatePicker、DateRangePicker、DescriptionList、CodeBlock、DataTable、列配置、BulkActions、FilterBar、AdvancedFilter、SavedViews 和 Pagination。业务数据、AI 消息及其他组件请继续提供自己的翻译。
+2. 保留业务字段、错误信息和特殊提示。显式传入的组件文案优先。可逐项移除与内置翻译重复的 `labels`。内置中英文案覆盖表单、日期、表格、筛选、分页、对话框关闭按钮、通知、命令面板和 AI 对话组件。业务数据、模型返回的消息和浏览器原生校验文案分别由业务方、模型及浏览器决定。
 3. 为 `Theme` 选择 `comfortable` 或 `compact`。默认舒适，内层主题继承外层密度。按钮、表单控件、卡片和表格共享设置。需要局部调整时保留显式 `DataTable.density`、`Form.Field.density` 或 `Card.density`。卡片仍接受 `normal` 和 `flush`。自定义组件可读取 `useDensity()` 和 CSS 变量 `--rw-control-height`、`--rw-stack-gap`。
 4. 虚拟表格请保持 `rows`、`getRowId` 和 `selection.isRowSelectable` 的引用稳定。更改数据、已选 ID 集合或展开行时创建新对象。这样勾选和调整列宽时可以复用行索引。
 
@@ -128,7 +128,7 @@ Cloudflare Workers 的 Build command 使用 `pnpm run build:demo`；pnpm 版本�
 
 点击回复中的「打开画布」，编辑后逐段采纳或驳回差异，再确认保存。保存会生成检查点，可通过「回退到此点」恢复旧版本。草稿和版本只保留在当前工作台内，刷新或离开工作台前请复制所需内容。接入应用时，给 `AIChat` 或 `CodeBlock` 传入 `onOpenCode={({ code, language }) => …}` 即可连接自有编辑器。
 
-在代码助手的「会话历史」中可新建会话、搜索消息或标题、重命名和删除。切换时保留输入草稿和回答版本，停止当前生成。会话只保存在当前工作台内存中，代码画布由整个工作台共享。业务接入可用 `ConversationHistory` 管理列表，按会话 ID 设置 `AIChat` 的 `key`，用 `initialSession` 和 `onSessionChange` 读写各自的 `ChatSession`。会话包含输入和附件原文，请按业务权限和保留策略管理。
+在代码助手的「会话历史」中可新建会话、搜索消息或标题、重命名和删除。切换时保留输入草稿和回答版本，停止当前生成。会话、草稿和附件原文写入当前标签页的 sessionStorage，刷新会恢复，写入失败会提示。代码画布只在当前页面共享，不写入存储。业务接入可用 `ConversationHistory` 管理列表，按会话 ID 设置 `AIChat` 的 `key`，用 `initialSession` 和 `onSessionChange` 读写各自的 `ChatSession`。会话包含输入和附件原文，请按业务权限和保留策略管理。
 
 通过快捷指令 `/json`、`/md`、`/code` 生成 `Artifact`。展开后可查看格式化结果或原文，下载始终使用原文。点「预计 Token」可查看历史、当前输入、引用和附件的占用，取消「携带历史」后只发送当前问题。代码助手的示例容量为 4096，管理台模型对话为 8192。默认按每四个 ASCII 字符或一个非 ASCII 字符约一个 Token 估算。可传入 `countTokens`，服务端仍需按实际模型校验请求和输出预算。
 
@@ -157,3 +157,35 @@ Cloudflare Workers 的 Build command 使用 `pnpm run build:demo`；pnpm 版本�
 「新增模型」和「编辑模型」支持动态增删参数、重复名称校验和按运行状态显示重试次数。`useFormList` 返回稳定的行 ID，适合用于字段名和 React key。`Upload` 支持单文件拖放、预览、取消、进度和重试。演示只在本页模拟上传，勾选「模拟下次上传失败」后添加文件即可体验重试。实际上传需自行实现 `upload(file, { signal, report })`，使用 `report(0…100)` 上报进度并响应中止信号，在服务端校验文件。
 
 Use `DataTable` with typed columns, `getRowId`, and the current page of rows. Sorting and selection are controlled; page-level selection preserves IDs from other pages. Use `BulkActions` for localized selection counts, an optional clear callback, and app-owned mutations. See the model service admin demo in the local docs and [business patterns](docs/business-patterns.md) for the behavior contract.
+
+
+## 新场景与接入
+
+| 路由 | 可体验的操作 |
+| --- | --- |
+| `#/patterns/system` | 展开「定制主题」，调整品牌色、圆角、阴影和字体。通过 JSON 交换四个变量，或复制下方的 Theme 配置。 |
+| `#/patterns/business` | 查询一万条模拟数据、排序、分页、配置授权、模拟部署。拖动树节点和仪表盘标题排序，也可使用箭头按钮。 |
+| `#/patterns/playground` | 编辑受限 JSX 或 SchemaForm JSON，即时查看组件和提交结果。 |
+| `#/patterns/ai-workbench/code` | 切换会话，粘贴长文本，再刷新页面验证恢复。 |
+| `#/patterns/ai-lab` | 选择或收藏模板，填入变量，附加一张图片、一份文本文件或一段录音，对比两个模型的流式结果。 |
+
+### 数据组件
+
+`ServerDataTable` 接收 `load({ page, pageSize, sort, filters, signal })`，返回 `Promise<{ rows, total }>`。页码从 1 开始，total 是筛选后的总数。把 signal 传给 fetch，就能取消旧请求。切换数据源时同步修改 refreshKey。Vite 开发和预览服务在 `/api/wild-directory` 提供模拟后端，静态站点没有此路由时使用本地数据。模拟部署仅写入示例的操作记录。
+
+`SchemaForm` 的字段名必须唯一。visibleWhen 仅引用前面的字段，隐藏字段不提交。用 parseFields 检查外部 JSON，生产服务仍需执行自己的权限和数据校验。Tree 的节点 ID 在整棵树中唯一，搜索覆盖已加载节点，拖动排序由 onMove 更新同级静态节点。切换整棵树的数据源时用 key 重置懒加载缓存。
+
+### 模型服务
+
+模型对比默认离线。真实模式由宿主提供同源 `POST /api/chat/completions`，返回 `text/event-stream`。服务端负责认证、模型白名单、限额和上游密钥，前端只传模型标识、消息和附件。只有明确开启同源服务并点击发送，才会把内容发给两个模型。请确认模型支持相应的图片或 WAV 格式。录音需要浏览器授权，最长 30 秒。可直接将 `createChatStream({ model, endpoint })` 传给 AIChat 的 stream。
+
+### 设计变量
+
+执行 `pnpm run build:figma` 后，将 figma/dist 下的 code.js 和 ui.html 用于自己的 Figma 开发插件，保留该插件的 manifest 和 ID。入口分别指向这两个文件。插件不联网。把主题编辑器下载的 JSON 粘贴到插件内，点击写入变量。读取时将输出保存为 JSON 后导入主题编辑器。只读写 Wild UI 变量集合的默认模式。brand 使用不透明 RGB，radius 为 0 到 24 的整数像素，shadow 为 0 到 10 的整数像素，font 为 system、mono 或 serif。遇到别名和冲突类型会停止。
+
+### 工程工具
+
+- 安装包含这些改动的组件包后，用 `pnpm exec wild-ui list` 查看组件名，`pnpm exec wild-ui add Button SchemaForm` 在 src/ui 下生成按需导出入口。需在应用入口导入一次 wild-ui/styles.css。迁移范围见 [更新记录](CHANGELOG.md)。
+- `pnpm run check` 包含库构建、测试、Figma 插件与站点构建。size 检查将 dist 中 JS 和 CSS 分别拼接后 gzip，预算分别为 96,000 和 36,000 字节。按需引入由 test:pack 独立验证。
+- 在已构建站点后运行 `pnpm run test:visual`。当前两张基线在 Windows Chrome 下生成，可用 PLAYWRIGHT_CHROMIUM_EXECUTABLE 指定浏览器。新增系统或调整设计时，审阅差异后使用 `--update-snapshots` 生成对应平台基线。
+- 新 RC 版本和代码提交后，运行 `pnpm run release:prepare` 预览。加 `--write` 更新发布工作流中的候选提交和版本。审阅差异合入 main 后，手动触发原有工作流，自动构建、校验、发布到 next 并核对 npm 产物。准备脚本不会发布包。

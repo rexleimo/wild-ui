@@ -35,7 +35,8 @@ const defaultLabels: FilterBarLabels = {
 export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function FilterBar({
   children, actions, filters = [], onClear, labels, className, ...props
 }, ref) {
-  if (useLocale() === 'zh-CN') labels = {
+  const zh = useLocale() === 'zh-CN';
+  if (zh) labels = {
     clear: '清除全部筛选', active: '已应用的筛选', remove: (label, value) => '移除' + label + ' ' + value, ...labels,
   };
   const fields = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
   }
 
   return (
-    <div role="group" aria-label="Filters" {...props} ref={ref} className={classes('rw-filter-bar', className)}>
+    <div role="group" aria-label={zh ? '筛选' : 'Filters'} {...props} ref={ref} className={classes('rw-filter-bar', className)}>
       <div className="rw-filter-bar-row">
         <div className="rw-filter-bar-fields" ref={fields} tabIndex={-1}>{children}</div>
         {actions != null && <div className="rw-filter-bar-actions">{actions}</div>}

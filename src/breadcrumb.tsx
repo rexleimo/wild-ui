@@ -1,3 +1,5 @@
+'use client';
+import { useLocale } from './locale.js';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { classes } from './theme.js';
 
@@ -7,7 +9,9 @@ export interface BreadcrumbProps extends Omit<ComponentPropsWithoutRef<'nav'>,'c
   label?: string;
   separator?: ReactNode;
 }
-export function Breadcrumb({items,label='当前位置',separator='/',className,...props}: BreadcrumbProps) {
+export function Breadcrumb({items,label,separator='/',className,...props}: BreadcrumbProps) {
+  const en = useLocale() === 'en-US';
+  if (label === undefined) label = en ? "Breadcrumb" : '当前位置';
   if (!items.length) return null;
   return <nav aria-label={label} {...props} className={classes('rw-breadcrumb',className)}>
     <ol role="list">{items.map((item,index)=>{
