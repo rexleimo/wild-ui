@@ -1,6 +1,6 @@
 {
   "name": "wild-ui",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0-rc.2",
   "description": "Tactile Editorial React primitives and CSS design tokens",
   "type": "module",
   "packageManager": "pnpm@10.30.1",

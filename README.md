@@ -64,7 +64,7 @@ pnpm pack
 把生成的压缩包带到使用方项目根目录，按实际版本号安装。例如：
 
 ```sh
-pnpm add ./wild-ui-0.2.0-rc.1.tgz
+pnpm add ./wild-ui-0.2.0-rc.2.tgz
 ```
 
 支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。

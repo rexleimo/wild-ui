@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布
+## 0.2.0-rc.2 · 2026-12-13
 
 - 新增 ServerDataTable、SchemaForm、Tree、Cascader、Transfer、Steps、Timeline、Dashboard 和 AgentPanel。
 - LocaleProvider 覆盖 AI、命令面板、通知和常用弹窗的内置文案。显式标签继续优先，未指定语言时沿用原组件默认值。
